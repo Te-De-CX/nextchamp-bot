@@ -100,17 +100,22 @@ def _expiry_reason(status: str) -> tuple[str, str, str]:
 def build_expired_caption(snapshot: MatchSnapshot, status: str) -> str:
     emoji, title, body = _expiry_reason(status)
 
-    # ── NC Hosted free game — Option X ──────────────────────
+    # ── NC Hosted free game — Option X (with prize) ─────────
     if snapshot.is_hosted:
-        return "\n".join([
+        lines = [
             f"{emoji} <b>{title}</b>",
             "",
             f"🕹 {esc(snapshot.game_name)}",
             "💰 Entry: FREE",
+        ]
+        if snapshot.prize_label:
+            lines.append(f"🏆 Prize: {esc(snapshot.prize_label)}")
+        lines.extend([
             "🎁 NC Hosted Free Game",
             "",
             f"<i>{body}</i>",
         ])
+        return "\n".join(lines)
 
     # ── Regular challenge ───────────────────────────────────
     return "\n".join([
