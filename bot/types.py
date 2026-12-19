@@ -42,6 +42,7 @@ class Match(_Base):
     currency: str
     status: str
     createdAt: str
+    isHosted: Optional[bool] = None           # ← NEW: NC-hosted free game marker
     game: Optional[Game] = None
     creator: Optional[Creator] = None
 
@@ -51,6 +52,7 @@ class MatchSnapshot(_Base):
     stake_label: str
     prize_label: Optional[str] = None
     creator_display: str
+    is_hosted: bool = False                   # ← NEW: baked at post time, survives expiry
 
 
 class TrackedMatch(_Base):

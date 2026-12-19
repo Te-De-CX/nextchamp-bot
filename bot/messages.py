@@ -21,6 +21,8 @@ def _fmt_money(amount: float, currency: str) -> str:
 
 
 def _creator_display(match: Match) -> str:
+    if match.isHosted:
+        return "NC Hosted"
     c = match.creator
     name = None
     if c:
@@ -45,11 +47,33 @@ def snapshot_of(match: Match) -> MatchSnapshot:
         stake_label=_fmt_money(match.stakeAmount, match.currency),
         prize_label=prize,
         creator_display=_creator_display(match),
+        is_hosted=bool(match.isHosted),
     )
 
 
 def build_challenge_caption(match: Match) -> str:
     s = snapshot_of(match)
+
+    # ── NC Hosted free game — Option 1 ──────────────────────
+    if s.is_hosted:
+        lines = [
+            "🎁 <b>NC HOSTED FREE GAME</b>",
+            "",
+            f"🕹 <b>{esc(s.game_name)}</b>",
+            "💰 Entry: <b>FREE</b>",
+        ]
+        if s.prize_label:
+            lines.append(f"🏆 Prize: <b>{esc(s.prize_label)}</b>")
+        lines.extend([
+            "",
+            "🪑 <b>2 open seats</b>",
+            "⚡ First 2 to join secure a spot",
+            "",
+            "👇 Tap Challenge Now to claim your seat",
+        ])
+        return "\n".join(lines)
+
+    # ── Regular challenge ───────────────────────────────────
     lines = [
         "🎮 <b>NEW CHALLENGE</b>",
         "",
@@ -75,6 +99,20 @@ def _expiry_reason(status: str) -> tuple[str, str, str]:
 
 def build_expired_caption(snapshot: MatchSnapshot, status: str) -> str:
     emoji, title, body = _expiry_reason(status)
+
+    # ── NC Hosted free game — Option X ──────────────────────
+    if snapshot.is_hosted:
+        return "\n".join([
+            f"{emoji} <b>{title}</b>",
+            "",
+            f"🕹 {esc(snapshot.game_name)}",
+            "💰 Entry: FREE",
+            "🎁 NC Hosted Free Game",
+            "",
+            f"<i>{body}</i>",
+        ])
+
+    # ── Regular challenge ───────────────────────────────────
     return "\n".join([
         f"{emoji} <b>{title}</b>",
         "",
@@ -95,7 +133,7 @@ def build_welcome_caption(first_name: str | None) -> str:
     return "\n".join([
         f"👋 <b>Welcome to NextChamp, {esc(name)}!</b>",
         "",
-        "Challenge real opponents. Stake. Win. Climb the ranks.",
+        "Challenge real opponents - Play. Compete. Prove Your Skills.",
         "",
         "Use the buttons below to get started 👇",
     ])
